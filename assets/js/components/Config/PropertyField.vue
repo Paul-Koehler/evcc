@@ -252,7 +252,7 @@ export default {
 		},
 		useLazyBinding() {
 			// avoid conversion loop issues
-			return this.pricePerKWh;
+			return this.inputType === "number";
 		},
 		icons() {
 			return this.property === "icon";
@@ -386,7 +386,9 @@ export default {
 			return val;
 		},
 		onFieldChange(e) {
-			this.value = this.coerceValue(e.target.value);
+			if (!e.target.validity?.badInput) {
+				this.value = this.coerceValue(e.target.value);
+			}
 		},
 		onFieldInput(e) {
 			if (!this.useLazyBinding) {
