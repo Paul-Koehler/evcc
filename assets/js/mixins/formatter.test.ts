@@ -30,6 +30,11 @@ describe("fmtW", () => {
     expect(fmt.fmtW(0, POWER_UNIT.W)).eq("0 W");
     expect(fmt.fmtW(1200000, POWER_UNIT.W)).eq("1.200.000 W");
   });
+  test("selects automatic units for exported power", () => {
+    expect(fmt.fmtW(-999, POWER_UNIT.AUTO)).eq("-999 W");
+    expect(fmt.fmtW(-6000, POWER_UNIT.AUTO)).eq("-6,0 kW");
+    expect(fmt.fmtW(-15000000, POWER_UNIT.AUTO)).eq("-15,0 MW");
+  });
   test("should format without units", () => {
     expect(fmt.fmtW(0, POWER_UNIT.AUTO, false)).eq("0,0");
     expect(fmt.fmtW(1200000, POWER_UNIT.AUTO, false)).eq("1.200,0");
