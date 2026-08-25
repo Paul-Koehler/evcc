@@ -312,7 +312,7 @@ render: |
           {{- end }}
     script: |
       // round, the watt conversion does not reproduce the written percent exactly
-      p := int(limit*100/{{ maxf .maxacpower 1 }} + 0.5)
+      p := int(float64(limit)*100/{{ maxf .maxacpower 1 }} + 0.5)
       if p > 100 {
         p = 100
       }
