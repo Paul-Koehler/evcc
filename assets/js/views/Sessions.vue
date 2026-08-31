@@ -70,6 +70,7 @@
 					:subtitle="historySubTitle"
 					edge-to-edge
 					class="mb-4"
+					data-testid="sessions-chart"
 				>
 					<EnergyHistoryChart
 						v-if="activeType === types.SOLAR"
@@ -142,12 +143,7 @@
 					</div>
 				</div>
 
-				<Card
-					v-if="showTable"
-					:title="$t('sessions.overview')"
-					edge-to-edge
-					class="mb-4"
-				>
+				<Card v-if="showTable" :title="$t('sessions.overview')" edge-to-edge class="mb-4">
 					<SessionTable
 						:sessions="currentSessions"
 						:vehicleFilter="vehicleFilter"
