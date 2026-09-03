@@ -26,6 +26,15 @@ render: |
     id: 0
     uri: {{ joinHostPort .host .port }}
     register:
+      address: 31687 # Grid import
+      type: holding
+      decode: int64
+    scale: 0.01
+  returnenergy:
+    source: modbus
+    id: 0
+    uri: {{ joinHostPort .host .port }}
+    register:
       address: 31679 # Total negative active energy of built-in electric energy sensor
       type: holding
       decode: int64
