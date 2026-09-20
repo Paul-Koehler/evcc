@@ -166,3 +166,24 @@ func TestFixedChargesZonesOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestFixedRatesCoverSpringForwardWeek(t *testing.T) {
+	location, err := time.LoadLocation("Europe/Berlin")
+	require.NoError(t, err)
+	previous := time.Local
+	time.Local = location
+	t.Cleanup(func() { time.Local = previous })
+
+	c := clock.NewMock()
+	c.Set(time.Date(2026, 3, 28, 12, 0, 0, 0, location))
+	tariff := &Fixed{embed: &embed{}, clock: c, zones: []fixed.Zone{{Price: 0.3}}}
+	rates, err := tariff.Rates()
+	require.NoError(t, err)
+	require.Len(t, rates, 167)
+	for index, rate := range rates {
+		require.Greater(t, rate.End.Sub(rate.Start), time.Duration(0))
+		if index > 0 {
+			require.True(t, rates[index-1].End.Equal(rate.Start))
+		}
+	}
+}

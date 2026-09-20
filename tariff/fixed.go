@@ -102,6 +102,11 @@ func (t *Fixed) Rates() (api.Rates, error) {
 				end = dayStart.Add(time.Minute * time.Duration(markers[i+1].Minutes()))
 			}
 
+			// A DST transition can make the final tariff slot empty.
+			if end.Sub(ts) <= 0 {
+				continue
+			}
+
 			rate := api.Rate{
 				Start: ts,
 				End:   end,
