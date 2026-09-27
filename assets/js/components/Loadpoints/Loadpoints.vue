@@ -184,7 +184,7 @@ export default defineComponent({
 	},
 	methods: {
 		indexById(id: string | undefined) {
-			return this.loadpoints.findIndex((lp) => lp.id === id) || 0;
+			return Math.max(0, this.loadpoints.findIndex((lp) => lp.id === id));
 		},
 		idByIndex(index: number) {
 			return this.loadpoints[index]?.id;
