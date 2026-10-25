@@ -199,3 +199,21 @@ func TestFixedDstSpringForward(t *testing.T) {
 	_, short := shortSlot(rates)
 	assert.False(t, short)
 }
+
+func TestFixedAutumnBoundaryRemainsAtLocalHour(t *testing.T) {
+	loc, err := time.LoadLocation("Europe/Berlin")
+	require.NoError(t, err)
+	extra, err := fixed.ParseZones([]fixed.ZoneSpec{{Price: 0.1, Hours: "19:00-20:00"}})
+	require.NoError(t, err)
+	c := clock.NewMock()
+	c.Set(time.Date(2026, 10, 25, 12, 0, 0, 0, loc))
+	tariff := &Fixed{embed: &embed{}, clock: c, zones: append([]fixed.Zone{{Price: 0.3}}, extra...)}
+	rates, err := tariff.Rates()
+	require.NoError(t, err)
+	for day := range 7 {
+		hour := time.Date(2026, 10, 25+day, 19, 30, 0, 0, loc)
+		rate, err := rates.At(hour)
+		require.NoError(t, err)
+		require.Equal(t, 0.1, rate.Value)
+	}
+}
