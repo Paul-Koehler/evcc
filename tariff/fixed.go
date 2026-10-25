@@ -63,9 +63,16 @@ func NewFixedFromConfig(other map[string]any) (api.Tariff, error) {
 	return t, nil
 }
 
-// wallClock builds a tariff boundary in the local calendar day.
-func wallClock(day time.Time, minutes int) time.Time {
-	return time.Date(day.Year(), day.Month(), day.Day(), minutes/60, minutes%60, 0, 0, day.Location())
+// wallClock returns the local time the given minutes after midnight, independent of DST offset changes
+func wallClock(dayStart time.Time, minutes int) time.Time {
+	boundary := time.Date(dayStart.Year(), dayStart.Month(), dayStart.Day(), 0, minutes, 0, 0, dayStart.Location())
+	if boundary.Hour()*60+boundary.Minute() == minutes {
+		return boundary
+	}
+
+	// Nonexistent wall times move to the instant the new offset starts.
+	start, _ := boundary.ZoneBounds()
+	return start
 }
 
 // Rates implements the api.Tariff interface
@@ -107,8 +114,8 @@ func (t *Fixed) Rates() (api.Rates, error) {
 				end = wallClock(dayStart, markers[i+1].Minutes())
 			}
 
-			// A DST transition can make the final tariff slot empty.
-			if end.Sub(ts) <= 0 {
+			// dst spring forward: last marker coincides with end of day
+			if !end.After(ts) {
 				continue
 			}
 

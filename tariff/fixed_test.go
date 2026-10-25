@@ -217,3 +217,13 @@ func TestFixedAutumnBoundaryRemainsAtLocalHour(t *testing.T) {
 		require.Equal(t, 0.1, rate.Value)
 	}
 }
+
+func TestFixedSkippedBoundariesUseNewOffsetStart(t *testing.T) {
+	loc, err := time.LoadLocation("Europe/Berlin")
+	require.NoError(t, err)
+	day := time.Date(2026, 3, 29, 0, 0, 0, 0, loc)
+	transition := time.Date(2026, 3, 29, 3, 0, 0, 0, loc)
+	for _, minute := range []int{120, 130, 159, 180} {
+		require.True(t, wallClock(day, minute).Equal(transition), "local minute %d", minute)
+	}
+}
