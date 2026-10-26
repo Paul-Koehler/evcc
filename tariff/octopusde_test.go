@@ -257,3 +257,20 @@ func TestRatesForAgreement_InvalidAgreement_AlreadyCompleted(t *testing.T) {
 	assert.Contains(t, err.Error(), "agreement is not valid for the planning horizon")
 	assert.Nil(t, rates)
 }
+
+func TestTimeOfUseValidFromAcrossLocalAutumnDays(t *testing.T) {
+	loc, err := time.LoadLocation("Europe/Berlin")
+	require.NoError(t, err)
+	firstDay := time.Date(2026, 10, 25, 0, 0, 0, 0, loc)
+	rates, err := ratesForAgreement(touAgreement(), firstDay)
+	require.NoError(t, err)
+	require.Len(t, rates, 14)
+	for day := range 7 {
+		morning := time.Date(2026, 10, 25+day, 6, 0, 0, 0, loc)
+		evening := time.Date(2026, 10, 25+day, 22, 0, 0, 0, loc)
+		require.True(t, rates[2*day].ValidFrom.Equal(morning))
+		require.True(t, rates[2*day].ValidTo.Equal(evening))
+		require.True(t, rates[2*day+1].ValidFrom.Equal(evening))
+		require.True(t, rates[2*day+1].ValidTo.Equal(morning.AddDate(0, 0, 1)))
+	}
+}
