@@ -248,9 +248,10 @@ export default defineComponent({
 		subPanel(): SubPanel | null {
 			if (!this.socTempValues) return this.pricePanel;
 			const isTemp = this.socTempIsTemp;
+			const lineColor = this.entryColors[this.series.findIndex((entry) => entry === this.socTempSource)];
 			return socTempPanel(
 				this.socTempValues,
-				this.entryColors[0] || this.color,
+				lineColor || this.color,
 				isTemp,
 				(v) => (isTemp ? this.fmtNumber(v, 0, "celsius") : this.fmtPercentage(v))
 			);
