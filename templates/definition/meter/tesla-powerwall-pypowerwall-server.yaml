@@ -106,11 +106,11 @@ render: |
   energy:
     {{- include "pypowerwall-http" . | nindent 2 }}
     uri: {{ include "pypowerwall-base" . }}/api/meters/aggregates
-    jq: .battery.energy_imported / 1000
+    jq: .battery.energy_exported / 1000
   returnenergy:
     {{- include "pypowerwall-http" . | nindent 2 }}
     uri: {{ include "pypowerwall-base" . }}/api/meters/aggregates
-    jq: .battery.energy_exported / 1000
+    jq: .battery.energy_imported / 1000
   soc:
     {{- include "pypowerwall-http" . | nindent 2 }}
     uri: {{ include "pypowerwall-base" . }}/api/system_status/soe
