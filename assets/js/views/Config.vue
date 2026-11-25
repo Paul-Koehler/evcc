@@ -1540,8 +1540,8 @@ export default defineComponent({
 			await this.loadTariffRefs();
 			await this.loadHems();
 			await this.loadDirty();
+			await this.updateValues();
 			this.loaded = true;
-			this.updateValues();
 		},
 		async loadDirty() {
 			const data = await this.loadConfig("dirty");
