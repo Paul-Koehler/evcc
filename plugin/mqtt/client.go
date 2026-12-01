@@ -4,7 +4,9 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"errors"
 	"fmt"
+	"io"
 	"math/rand/v2"
 	"net/url"
 	"strings"
@@ -183,6 +185,9 @@ func Connect(ctx context.Context, cfg autopaho.ClientConfig, timeout time.Durati
 	if err != nil {
 		// stop the connection manager, it retries forever otherwise
 		go func() { _ = cm.Disconnect(context.Background()) }()
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+			return nil, fmt.Errorf("broker closed the connection and may not support MQTT 5: %w", err)
+		}
 		return nil, err
 	}
 
